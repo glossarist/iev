@@ -3,6 +3,8 @@
 # (c) Copyright 2020 Ribose Inc.
 #
 
+require "benchmark"
+
 module Iev
   class Profiler
     attr_reader :bench, :dir, :prefix, :profile

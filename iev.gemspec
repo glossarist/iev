@@ -21,6 +21,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.required_ruby_version = Gem::Requirement.new(">= 3.2.0")
 
+  spec.add_dependency "benchmark"
   spec.add_dependency "creek", "~> 2.6"
   spec.add_dependency "ferrum", "~> 0.15"
   spec.add_dependency "glossarist", ">= 2.8.15"
