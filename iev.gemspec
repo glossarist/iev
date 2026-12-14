@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "relaton", ">= 2.0.0", "< 4"
   spec.add_dependency "rubyzip", "~> 3.7"
   spec.add_dependency "sequel", "~> 5.40"
-  spec.add_dependency "sqlite3", "~> 1.7"
+  spec.add_dependency "sqlite3", "~> 2.10"
   spec.add_dependency "thor", "~> 1.0"
   spec.add_dependency "unitsml"
   spec.metadata["rubygems_mfa_required"] = "true"
