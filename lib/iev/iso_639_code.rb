@@ -6,11 +6,16 @@
 module Iev
   # @todo This needs to be rewritten.
   class Iso639Code
-    COUNTRY_CODES = YAML.safe_load_file(File.join(__dir__,
-                                                  "iso_639_2.yaml"), permitted_classes: [Symbol]).freeze
-    # rubocop:disable Style/MutableConstant
+    COUNTRY_CODES = Ractor.make_shareable(
+      YAML.safe_load_file(
+        File.join(__dir__, "iso_639_2.yaml"),
+        permitted_classes: [Symbol],
+      ),
+    )
+    # rubocop:disable-next Style/MutableConstant
     THREE_CHAR_MEMO = {} # Memoization cache, must be mutable
-    # rubocop:enable Style/MutableConstant
+
+    MEMO_SLOT = :__iev_iso639_three_char_memo__
 
     def initialize(two_char_code)
       @code = case two_char_code.length
@@ -34,7 +39,12 @@ module Iev
 
     def self.three_char_code(two_char_code, code_type = "terminology")
       memo_index = [two_char_code, code_type]
-      THREE_CHAR_MEMO[memo_index] ||= new(two_char_code).find(code_type)
+      memo = if Ractor.current == Ractor.main
+               THREE_CHAR_MEMO
+             else
+               Ractor.current[MEMO_SLOT] ||= {}
+             end
+      memo[memo_index] ||= new(two_char_code).find(code_type)
     end
 
     private

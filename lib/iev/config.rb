@@ -12,7 +12,8 @@ module Iev
     # outside repo operations (rm -rf, branch switches), persists across
     # reboots (so Dir.tmpdir is wrong — macOS purges it), and survives
     # accidental deletion of the iev working tree.
-    DEFAULT_PAGES_DIR = File.expand_path("../../../iev-data-latest", __dir__)
+    DEFAULT_PAGES_DIR = File.expand_path("../../../iev-data-latest",
+                                         __dir__).freeze
 
     attr_accessor :data_path, :cache_dir, :remote_base_url, :pages_dir
 
