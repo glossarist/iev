@@ -6,7 +6,8 @@ require "fileutils"
 
 module Iev
   module SubjectAreas
-    DATA_FILE = File.expand_path("../../data/subject_areas.yaml", __dir__)
+    DATA_FILE = File.expand_path("../../data/subject_areas.yaml",
+                                 __dir__).freeze
 
     AREAS_URL = "https://electropedia.org/iev/iev.nsf/" \
                 "6d6bdd8667c378f7c12581fa003d80e7?OpenForm"

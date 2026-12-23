@@ -18,7 +18,7 @@ module Iev
           platform: '"macOS"',
           chrome_version: "131",
           host_platform: :mac,
-        },
+        }.freeze,
         {
           user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
                       "AppleWebKit/537.36 (KHTML, like Gecko) " \
@@ -26,7 +26,7 @@ module Iev
           platform: '"macOS"',
           chrome_version: "129",
           host_platform: :mac,
-        },
+        }.freeze,
         {
           user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " \
                       "AppleWebKit/537.36 (KHTML, like Gecko) " \
@@ -34,7 +34,7 @@ module Iev
           platform: '"Windows"',
           chrome_version: "130",
           host_platform: :windows,
-        },
+        }.freeze,
         {
           user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " \
                       "AppleWebKit/537.36 (KHTML, like Gecko) " \
@@ -42,7 +42,7 @@ module Iev
           platform: '"Windows"',
           chrome_version: "131",
           host_platform: :windows,
-        },
+        }.freeze,
         {
           user_agent: "Mozilla/5.0 (X11; Linux x86_64) " \
                       "AppleWebKit/537.36 (KHTML, like Gecko) " \
@@ -50,7 +50,7 @@ module Iev
           platform: '"Linux"',
           chrome_version: "131",
           host_platform: :linux,
-        },
+        }.freeze,
       ].freeze
 
       DEFAULT_LANG = "en-US,en"
