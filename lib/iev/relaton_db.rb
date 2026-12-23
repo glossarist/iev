@@ -3,13 +3,24 @@
 # (c) Copyright 2020 Ribose Inc.
 #
 
-require "singleton"
-
 module Iev
-  # Relaton cach singleton.
+  # Relaton cache singleton.
   class RelatonDb
-    include Singleton
     include Cli::Ui
+
+    INSTANCE_SLOT = :__iev_relaton_db_instance__
+
+    class << self
+      # Per-Ractor instance: the cache is mutable context, not global
+      # read-only content, and class-level storage is main-owned.
+      def instance
+        if Ractor.current == Ractor.main
+          @instance ||= new
+        else
+          Ractor.current[INSTANCE_SLOT] ||= new
+        end
+      end
+    end
 
     def initialize
       info "Initializing Relaton..."

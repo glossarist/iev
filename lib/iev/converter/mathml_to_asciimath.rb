@@ -43,6 +43,8 @@ module Iev
         "&omega;" => "omega",
       }.freeze
 
+      MATH_CACHE_SLOT = :__iev_mathml_asciimath_cache__
+
       class << self
         def convert(input)
           mathml_to_asciimath(input)
@@ -50,13 +52,22 @@ module Iev
 
         # Clear the Plurimath expression cache. Call between export runs.
         def clear_cache
-          @math_cache = nil
+          if Ractor.current == Ractor.main
+            @math_cache = nil
+          else
+            Ractor.current[MATH_CACHE_SLOT] = nil
+          end
         end
 
         private
 
+        # Per-Ractor cache: mutable context, never shared.
         def math_cache
-          @math_cache ||= {}
+          if Ractor.current == Ractor.main
+            @math_cache ||= {}
+          else
+            Ractor.current[MATH_CACHE_SLOT] ||= {}
+          end
         end
 
         # Plurimath is a soft dependency (lib/iev.rb loads it when the

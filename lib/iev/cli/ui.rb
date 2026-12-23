@@ -22,7 +22,7 @@ module Iev
 
       # Prints progress message which will be replaced on next call.
       def progress(message)
-        return unless $IEV_PROGRESS
+        return unless Helper.progress?
 
         print "#{Helper.clear_progress}#{message} "
       end
@@ -47,7 +47,7 @@ module Iev
         module_function
 
         def clear_progress
-          $IEV_PROGRESS ? "\r#{' ' * 40}\r" : ""
+          progress? ? "\r#{' ' * 40}\r" : ""
         end
 
         def cli_out(level, *args)
@@ -67,7 +67,18 @@ module Iev
         end
 
         def should_out?(level, topic)
-          topic.nil? || level == :warn || ($IEV_DEBUG && $IEV_DEBUG[topic])
+          topic.nil? || level == :warn || debug_topic?(topic)
+        end
+
+        # The CLI sets these globals on the main Ractor only; a worker
+        # sees the defaults (no progress, no debug flags) instead of
+        # raising on the main-owned global variables.
+        def progress?
+          Ractor.current == Ractor.main && $IEV_PROGRESS
+        end
+
+        def debug_topic?(topic)
+          Ractor.current == Ractor.main && $IEV_DEBUG && $IEV_DEBUG[topic]
         end
       end
     end

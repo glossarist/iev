@@ -50,9 +50,15 @@ module Iev
 
   # --- Configuration ---
 
+  CONFIG_SLOT = :__iev_config_instance__
+
   # @return [Config]
   def self.config
-    @config ||= Config.new
+    if Ractor.current == Ractor.main
+      @config ||= Config.new
+    else
+      Ractor.current[CONFIG_SLOT] ||= Config.new
+    end
   end
 
   # Yield the config object for initialization.
@@ -63,7 +69,30 @@ module Iev
 
   # Reset config (useful in tests).
   def self.reset_config!
-    @config = nil
+    if Ractor.current == Ractor.main
+      @config = nil
+    else
+      Ractor.current[CONFIG_SLOT] = nil
+    end
+  end
+
+  # Publish global read-only state for worker Ractors (Context
+  # architecture): global read-only content is shared as frozen
+  # shareable snapshots; mutable context (Iev.config, RelatonDb,
+  # MathmlToAsciimath cache) stays per-Ractor.
+  #
+  # Call from the main Ractor after loading the gem and before spawning
+  # workers; idempotent.
+  def self.publish_ractor_state!
+    return unless defined?(::Ractor) &&
+      ::Ractor.current == ::Ractor.main
+
+    SubjectAreas.publish_ractor_state!
+    if defined?(::Glossarist) &&
+        ::Glossarist.respond_to?(:publish_ractor_state!)
+      ::Glossarist.publish_ractor_state!
+    end
+    nil
   end
 
   # --- Data fetching ---

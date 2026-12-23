@@ -35,7 +35,7 @@ module Iev
     end
 
     def profiler_enabled?
-      $IEV_PROFILE
+      Ractor.current == Ractor.main && $IEV_PROFILE
     end
 
     private

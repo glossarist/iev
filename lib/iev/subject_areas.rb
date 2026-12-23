@@ -43,6 +43,9 @@ module Iev
       # Return all subject areas with their sections.
       # @return [Array<SubjectArea>]
       def all
+        snapshot = @published_snapshot
+        return snapshot[:all] if snapshot
+
         @all ||= raw_data["areas"].map { |h| build_area(h) }
       end
 
@@ -173,12 +176,32 @@ module Iev
         sections.uniq { |s| s["code"] }
       end
 
+      # Publish the subject-area tables as global read-only content
+      # (Context architecture): a frozen shareable snapshot of the areas
+      # and their lookup indexes that every Ractor may read. Main Ractor
+      # only; idempotent.
+      def publish_ractor_state!
+        return unless defined?(::Ractor) &&
+          ::Ractor.current == ::Ractor.main
+
+        @published_snapshot = ::Ractor.make_shareable(
+          {
+            all: all.dup,
+            area_index: area_index.dup,
+            section_index: section_index.dup,
+          },
+        )
+        nil
+      end
+
       # Clear cached typed objects (useful after fetch updates raw data).
       def reload!
         @typed_areas = nil
+        @all = nil
         @area_index = nil
         @section_index = nil
         @raw_data = nil
+        @published_snapshot = nil
       end
 
       private
@@ -209,10 +232,16 @@ module Iev
       end
 
       def area_index
+        snapshot = @published_snapshot
+        return snapshot[:area_index] if snapshot
+
         @area_index ||= all.to_h { |a| [a.code, a] }
       end
 
       def section_index
+        snapshot = @published_snapshot
+        return snapshot[:section_index] if snapshot
+
         @section_index ||= all.each_with_object({}) do |area, h|
           area.sections.each { |s| h[s.code] = s }
         end
