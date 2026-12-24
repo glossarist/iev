@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 
 module Iev
   module Reconciler
@@ -37,7 +37,7 @@ module Iev
       end
 
       def parse_concept(code, html)
-        doc = Nokogiri::HTML(html)
+        doc = Moxml.new.parse_html(html)
         parsed = Iev::Scraper::PageParser.new(doc, code).parse
         return nil unless parsed && parsed.dig("data", "localized_concepts")&.any?
 

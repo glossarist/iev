@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "moxml"
+
 module Iev
   module Converter
     class MathmlToAsciimath
@@ -61,6 +63,11 @@ module Iev
 
         private
 
+        # Parse an HTML fragment into its body element (moxml).
+        def html_body(input)
+          Moxml.new.parse_html(input).at_css("body")
+        end
+
         # Per-Ractor cache: mutable context, never shared.
         def math_cache
           if Ractor.current == Ractor.main
@@ -94,9 +101,9 @@ module Iev
 
           return html_to_asciimath(input) unless input.include?("<math>")
 
-          to_asciimath = Nokogiri::HTML.fragment(input, "UTF-8")
+          to_asciimath = html_body(input)
 
-          to_asciimath.css("math").each do |math_element|
+          to_asciimath.xpath(".//*[local-name()='math']").each do |math_element|
             math_xml = math_element.to_xml
             asciimath = math_cache[math_xml] ||= mathml_to_asciimath_cached(math_xml)
 
@@ -108,21 +115,21 @@ module Iev
           end
 
           html_to_asciimath(
-            to_asciimath.children.to_s,
+            to_asciimath.inner_xml,
           )
         end
 
         def html_to_asciimath(input)
           return input if input.nil? || input.empty?
 
-          # Fast path: if no HTML elements remain that need Nokogiri processing
+          # Fast path: if no HTML elements remain that need HTML parsing
           # (after parse_anchor_tag handles <i>/<sub>/<sup>/<ol>/<ul>/<font>),
           # just do the Greek entity replacement.
           unless input.match?(/<([iI]|sub|sup|ol|ul|font)\b/)
             return html_entities_to_stem(input)
           end
 
-          to_asciimath = Nokogiri::HTML.fragment(input, "UTF-8")
+          to_asciimath = html_body(input)
 
           to_asciimath.css("i").each do |math_element|
             decoded = text_to_asciimath(math_element.text)

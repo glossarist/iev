@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
-require "nokogiri"
+require "moxml"
 require "fileutils"
 
 module Iev
@@ -142,7 +142,7 @@ module Iev
 
       def fetch_areas
         html = fetch_page_with_retry(AREAS_URL)
-        doc = Nokogiri::HTML(html)
+        doc = Moxml.new.parse_html(html)
 
         areas = []
         doc.css("a").each do |link|
@@ -164,7 +164,7 @@ module Iev
       def fetch_sections(part)
         url = format(SECTIONS_URL_TEMPLATE, part: part)
         html = fetch_page_with_retry(url)
-        doc = Nokogiri::HTML(html)
+        doc = Moxml.new.parse_html(html)
 
         sections = []
         doc.css("td").each do |td|
