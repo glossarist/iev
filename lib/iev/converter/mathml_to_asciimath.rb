@@ -103,7 +103,7 @@ module Iev
 
           to_asciimath = html_body(input)
 
-          to_asciimath.css("math").each do |math_element|
+          to_asciimath.xpath(".//*[local-name()='math']").each do |math_element|
             math_xml = math_element.to_xml
             asciimath = math_cache[math_xml] ||= mathml_to_asciimath_cached(math_xml)
 
