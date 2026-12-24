@@ -7,7 +7,7 @@ store = Iev::Fetcher::PageStore.new
 ok = 0
 failed = []
 store.each_concept(scope: Iev::Fetcher::Scope.all).each do |code, html|
-  doc = Nokogiri::HTML(html)
+  doc = Moxml.new.parse_html(html)
   if Iev::Scraper::PageParser.new(doc, code).parse
     ok += 1
   else

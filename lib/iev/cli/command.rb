@@ -199,7 +199,7 @@ module Iev
         Dir.glob(File.join(pages_dir, "pages", "*.html")).sort.each do |path|
           code = File.basename(path, ".html")
           html = File.read(path, encoding: "utf-8")
-          doc = Nokogiri::HTML(html)
+          doc = Moxml.new.parse_html(html)
           raw = Iev::Scraper::PageParser.new(doc, code).parse
           next unless raw
           collection.store(build_concept_from_raw(code, raw))

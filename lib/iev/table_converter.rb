@@ -15,8 +15,8 @@ module Iev
 
     Cell = Struct.new(:node, :row, :col, :colspan, :rowspan)
 
-    # @param table [Nokogiri::XML::Element] a <table> element
-    # @yield [Nokogiri::XML::Node] renders the children of a cell or
+    # @param table [Moxml::Element] a <table> element
+    # @yield [Moxml::Node] renders the children of a cell or
     #   caption element to AsciiDoc text
     def initialize(table, &render)
       @table = table
@@ -39,7 +39,7 @@ module Iev
     def convertible?
       @table.ancestors("table").empty? &&
         @table.css(BLOCK_IN_CELL.join(",")).empty? &&
-        @table.element_children.all? { |c| section_or_row?(c) }
+        @table.elements.all? { |c| section_or_row?(c) }
     end
 
     def section_or_row?(node)
@@ -65,7 +65,7 @@ module Iev
 
     def row_placed?(row, row_idx, row_count, occupied, cells)
       col = 0
-      row.element_children.all? do |node|
+      row.elements.all? do |node|
         next false unless %w[td th].include?(node.name)
 
         col += 1 while occupied[[row_idx, col]]
@@ -133,7 +133,7 @@ module Iev
     end
 
     def header_row?(row)
-      row.element_children.all? { |c| c.name == "th" }
+      row.elements.all? { |c| c.name == "th" }
     end
 
     def row_lines(rows, cells)

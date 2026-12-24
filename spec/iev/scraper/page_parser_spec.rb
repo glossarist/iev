@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "nokogiri"
 require "iev/scraper"
 require "iev/scraper/page_parser"
 
@@ -10,7 +9,7 @@ RSpec.describe Iev::Scraper::PageParser do
     File.read(File.expand_path("../../examples/103_01_02.html", __dir__),
               encoding: "utf-8")
   end
-  let(:doc) { Nokogiri::HTML(html_fixture) }
+  let(:doc) { Moxml.new.parse_html(html_fixture) }
   let(:parser) { described_class.new(doc, "103-01-02") }
 
   describe "#parse" do

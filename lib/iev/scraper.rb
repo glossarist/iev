@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 
 module Iev
   class Scraper
@@ -15,13 +15,13 @@ module Iev
     end
 
     # Fetch the Electropedia page HTML for a given IEV code.
-    # Returns a Nokogiri document.
+    # Returns a moxml document.
     def fetch_page(code)
       html = Browser.fetch("#{BASE_URL}#{code}",
                            browser_opts: @browser_opts)
       return nil unless html
 
-      Nokogiri::HTML(html)
+      Moxml.new.parse_html(html)
     end
 
     # Fetch and parse concept data for an IEV code.

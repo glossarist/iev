@@ -55,8 +55,7 @@ module Iev
       private
 
       def find_iev_ref
-        @doc.at_css("b:contains('#{@code}')") ||
-          @doc.at_xpath("//td/b[contains(text(), '#{@code}')]")
+        @doc.css("b").find { |el| el.text.include?(@code) }
       end
 
       def term_domain
@@ -152,9 +151,9 @@ module Iev
         bold = content_td.at_css("b")
 
         html = if bold
-                 bold.inner_html.strip
+                 bold.inner_xml.strip
                else
-                 content_td.inner_html.strip
+                 content_td.inner_xml.strip
                end
         return nil if html.empty?
 
@@ -176,7 +175,7 @@ module Iev
         return nil if tds.length < 3
 
         content_td = tds[2]
-        html = content_td.inner_html.strip
+        html = content_td.inner_xml.strip
         return nil if html.empty? || html.match?(/\A<img.*ecblank/)
 
         enrich(html)
@@ -219,7 +218,7 @@ module Iev
         text
       end
 
-      # After Nokogiri processing, &lt;i&gt;entity-encoded tags appear as
+      # After HTML parsing, &lt;i&gt;entity-encoded tags appear as
       # literal <i>...</i> text. Convert them to stem:[...] just like
       # real <i> elements are converted by convert_italic.
       def convert_literal_italic(text)
@@ -239,7 +238,7 @@ module Iev
         tds = row.css("td")
         return nil if tds.length < 3
 
-        content = tds[2].inner_html.strip
+        content = tds[2].inner_xml.strip
         return nil if content.empty?
 
         if content.match?(/\A<img.*ecblank/) && !content.include?("<b>")
@@ -257,7 +256,7 @@ module Iev
       end
 
       def spacer_only?(cell)
-        html = cell.inner_html.strip
+        html = cell.inner_xml.strip
         return true if html.empty?
         return true if html.match?(/\A<img.*ecblank/)
 

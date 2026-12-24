@@ -26,7 +26,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ferrum", "~> 0.15"
   spec.add_dependency "glossarist", ">= 2.8.15"
   spec.add_dependency "lutaml", "~> 0.12.0"
-  spec.add_dependency "nokogiri", "~> 1.19"
   spec.add_dependency "plurimath"
   # relaton 3.0.0.pre line is the ecosystem target (glossarist 2.14+); keep 2.x working.
   spec.add_dependency "relaton", ">= 2.0.0", "< 4"

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "moxml"
+
 module Iev
   module Utilities
     IMAGE_PATH_PREFIX = "image::/assets/images/parts"
@@ -10,7 +12,7 @@ module Iev
     # (not a meaningful term designation).
     IEV_CODE_TEXT_RE = /\A\s*IEV\s*\d{2,3}-\d{2,3}-\d{2,3}\s*\z/
 
-    # SIMG/Figure patterns — custom IEV XML, pre-processed before Nokogiri.
+    # SIMG/Figure patterns — custom IEV XML, pre-processed before moxml.
     # Uses [^<>] and [^<] instead of . to avoid polynomial backtracking.
     SIMG_PATH_REGEX = /<simg [^<>]*\/\$file\/([\d\-\w.]+)>/
     FIGURE_ONE_REGEX = '<p><b>\\s*Figure\\s+(\\d)\\s+[–-]\\s+' \
@@ -28,7 +30,7 @@ module Iev
       # Second check: regex substitutions may have consumed all tags
       return text unless text.include?("<")
 
-      doc = Nokogiri::HTML::DocumentFragment.parse(text)
+      doc = parse_html_fragment(text)
       nodes_to_adoc(doc.children, term_domain)
     end
 
@@ -44,9 +46,25 @@ module Iev
 
     private
 
+    # Parse an HTML fragment; table-cell/row starts use the matching
+    # WHATWG fragment context so the leading tags survive parsing.
+    def parse_html_fragment(text)
+      context = fragment_context_tag(text)
+      Moxml.new.parse_html_fragment(text, context_tag: context)
+    end
+
+    def fragment_context_tag(text)
+      case text
+      when /\A\s*<t[dh][\s>]/i then :tr
+      when /\A\s*<tr[\s>]/i then :tbody
+      when /\A\s*<(?:thead|tbody|tfoot|caption|colgroup|col)[\s>]/i then :table
+      else :body
+      end
+    end
+
     # IEV data has unquoted href with spaces, e.g.
     #   <a href=IEV 102-01-10>...</a>
-    # Nokogiri stops at first space, so add quotes.
+    # HTML parsers stop at first space, so add quotes.
     # Uses a specific IEV code pattern to avoid regex backtracking.
     def fix_unquoted_href(text)
       text.gsub(/href=(IEV\s\d{2,3}-\d{2,3}-\d{2,3})(?=[>\s])/) do
@@ -71,12 +89,9 @@ module Iev
     end
 
     def node_to_adoc(node, term_domain)
-      case node
-      when Nokogiri::XML::Text
+      if node.text?
         node.text
-      when Nokogiri::XML::Comment
-        ""
-      when Nokogiri::XML::Element
+      elsif node.element?
         table_to_adoc(node, term_domain) || element_to_adoc(node, term_domain)
       else
         ""
@@ -100,7 +115,7 @@ module Iev
       when "br"
         "\n"
       when "img"
-        src = node["src"] || node.attributes.keys.first.to_s
+        src = node["src"] || node.attributes.first&.name
         "#{IMAGE_PATH_PREFIX}/#{term_domain}/#{src}[]"
       when "p"
         "#{inner}\n"
@@ -151,13 +166,13 @@ module Iev
     # continuation so formulas stay part of their item. Nested lists use
     # a deeper marker.
     def convert_list(node, depth, term_domain)
-      unless node.element_children.any? { |child| child.name == "li" }
+      unless node.elements.any? { |child| child.name == "li" }
         return nodes_to_adoc(node.children, term_domain)
             .gsub(/^([*.]+)[ \t]*\n(?=stem:\[)/, '\\1 ')
       end
 
       marker = (node.name == "ol" ? "." : "*") * depth
-      node.element_children.select { |c| c.name == "li" }.map do |item|
+      node.elements.select { |c| c.name == "li" }.map do |item|
         "#{marker} #{list_item(item, depth, term_domain)}"
       end.join("\n")
     end
@@ -204,7 +219,7 @@ module Iev
     end
 
     def reemit_element(node, inner)
-      attrs = node.attribute_nodes.map do |a|
+      attrs = node.attributes.map do |a|
         %( #{a.name}="#{CGI.escapeHTML(a.value)}")
       end.join
       "<#{node.name}#{attrs}>#{inner}</#{node.name}>"

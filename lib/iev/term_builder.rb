@@ -335,7 +335,7 @@ module Iev
     def strip_html_comments(str)
       return str unless str.include?("<!--")
 
-      doc = Nokogiri::HTML::DocumentFragment.parse(str)
+      doc = Moxml.new.parse_html_fragment(str)
       comments = doc.children.select(&:comment?)
       return str if comments.empty?
 

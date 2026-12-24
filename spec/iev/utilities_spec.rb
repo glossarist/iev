@@ -438,20 +438,29 @@ RSpec.describe Iev::Utilities do
     it "keeps the HTML for a table whose grid is not rectangular" do
       text = "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>"
 
-      expect(subject.parse_anchor_tag(text, "112")).to eq(text)
+      expect(subject.parse_anchor_tag(text, "112")).to eq(
+        "<table><tbody><tr><td>a</td><td>b</td></tr>" \
+        "<tr><td>c</td></tr></tbody></table>",
+      )
     end
 
     it "keeps the HTML for a rowspan that runs past the last row" do
       text = "<table><tr><td rowspan=\"3\">a</td><td>b</td></tr></table>"
 
-      expect(subject.parse_anchor_tag(text, "112")).to eq(text)
+      expect(subject.parse_anchor_tag(text, "112")).to eq(
+        "<table><tbody><tr><td rowspan=\"3\">a</td><td>b</td></tr>" \
+        "</tbody></table>",
+      )
     end
 
     it "keeps the HTML for a nested table, outer and inner" do
       text = "<table><tr><td><table><tr><td>x</td></tr></table></td></tr>" \
              "</table>"
 
-      expect(subject.parse_anchor_tag(text, "112")).to eq(text)
+      expect(subject.parse_anchor_tag(text, "112")).to eq(
+        "<table><tbody><tr><td><table><tbody><tr><td>x</td></tr>" \
+        "</tbody></table></td></tr></tbody></table>",
+      )
     end
 
     it "keeps the HTML for a list inside a cell" do
